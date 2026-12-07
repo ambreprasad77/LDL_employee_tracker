@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AvailTrack — Team Availability & Leave Tracker</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --purple: #7c3aed;
+      --purple-bg: #ede9fe;
+      --teal: #0d9488;
+      --teal-bg: #ccfbf1;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #e2e8f0;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0,0,0,0.08);
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--card);
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #3b82f6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Main Content */
+    .content {
+      padding: 16px;
+      flex: 1;
+      padding-bottom: 84px;
+    }
+
+    /* Login Screen */
+    .login-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 20px;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 45%);
+    }
+
+    .login-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    .login-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .login-card h2 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .login-card p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    /* Forms & Inputs */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      width: auto;
+      border-radius: 8px;
+    }
+
+    .error-msg {
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .pill-green { background: var(--success-bg); color: var(--success); }
+    .pill-amber { background: var(--warning-bg); color: var(--warning); }
+    .pill-red { background: var(--danger-bg); color: var(--danger); }
+    .pill-purple { background: var(--purple-bg); color: var(--purple); }
+    .pill-teal { background: var(--teal-bg); color: var(--teal); }
+    .pill-blue { background: var(--primary-light); color: var(--primary); }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Lists */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .list-item:first-child {
+      padding-top: 0;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .item-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Segmented Toggle */
+    .segmented {
+      display: flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Calendar Grid */
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .cal-nav h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 6px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border: none;
+      cursor: default;
+    }
+
+    .cal-day.today {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .cal-day.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .dots-row {
+      display: flex;
+      gap: 2px;
+      margin-top: 3px;
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    /* Weekly Strip */
+    .week-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .week-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+
+    .week-card.today {
+      border-color: var(--primary);
+      background: #f8fbff;
+    }
+
+    .week-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 10px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: var(--bg);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    .hidden { display: none !important; }
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="toast" class="toast"></div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="login-wrap">
+      <div class="login-card">
+        <div class="login-logo">AT</div>
+        <h2>AvailTrack</h2>
+        <p>Sign in with your team credentials to view availability and log leave or WFH.</p>
+        <div id="loginError" class="error-msg"></div>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" placeholder="Enter username" autocomplete="username" required />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 6px;">Sign In</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="mainApp" class="hidden" style="display: flex; flex-direction: column; flex: 1;">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon">AT</div>
+          <div class="brand-text">
+            <h1 id="headerUserName">AvailTrack</h1>
+            <span id="headerUserRole">Team Member</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="notifBtn" title="Notifications">
+            🔔
+            <span id="notifBadge" class="badge-dot hidden">0</span>
+          </button>
+          <button class="icon-btn" id="logoutBtn" title="Sign Out">🚪</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-val" id="statInOffice">0</div>
+              <div class="stat-lbl">In Office</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statWfh" style="color: var(--teal);">0</div>
+              <div class="stat-lbl">WFH Today</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statOnLeave" style="color: var(--warning);">0</div>
+              <div class="stat-lbl">On Leave</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Today's Team Status</span>
+              <span id="todayDateLabel" style="font-size: 12px; color: var(--muted);"></span>
+            </div>
+            <div id="todayTeamList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Upcoming Leave & WFH</span>
+            </div>
+            <div id="upcomingList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: CALENDAR (MONTHLY / WEEKLY) -->
+        <section id="tab-calendar" class="hidden">
+          <div class="segmented">
+            <button class="seg-btn active" id="viewMonthlyBtn">Monthly View</button>
+            <button class="seg-btn" id="viewWeeklyBtn">Weekly View</button>
+          </div>
+
+          <div id="monthlyViewContainer" class="card">
+            <div class="cal-nav">
+              <button class="btn btn-secondary btn-sm" id="prevMonthBtn">◀</button>
+              <h3 id="calMonthTitle">Month Year</h3>
+              <button class="btn btn-secondary btn-sm" id="nextMonthBtn">▶</button>
+            </div>
+            <div class="cal-grid" id="calDowRow">
+              <div class="cal-dow">Sun</div>
+              <div class="cal-dow">Mon</div>
+              <div class="cal-dow">Tue</div>
+              <div class="cal-dow">Wed</div>
+              <div class="cal-dow">Thu</div>
+              <div class="cal-dow">Fri</div>
+              <div class="cal-dow">Sat</div>
+            </div>
+            <div class="cal-grid" id="calDaysGrid"></div>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; font-size:11px; color:var(--muted);">
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--primary);margin-right:4px;"></i>Planned</span>
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--danger);margin-right:4px;"></i>Sick</span>
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warning);margin-right:4px;"></i>Casual</span>
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);margin-right:4px;"></i>WFH</span>
+            </div>
+          </div>
+
+          <div id="selectedDayCard" class="card">
+            <div class="card-header">
+              <span class="card-title" id="selectedDayTitle">Selected Date</span>
+            </div>
+            <div id="selectedDayList"></div>
+          </div>
+
+          <div id="weeklyViewContainer" class="hidden">
+            <div class="cal-nav card" style="padding: 12px 14px;">
+              <button class="btn btn-secondary btn-sm" id="prevWeekBtn">◀ Prev</button>
+              <h3 id="weekRangeTitle" style="font-size: 13px;">Week Range</h3>
+              <button class="btn btn-secondary btn-sm" id="nextWeekBtn">Next ▶</button>
+            </div>
+            <div id="weeklyList" class="week-row"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: APPLY LEAVE / WFH -->
+        <section id="tab-apply" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Log Leave or Work From Home</span>
+            </div>
+            <form id="leaveForm">
+              <div class="form-group">
+                <label for="leaveType">Category</label>
+                <select id="leaveType" required>
+                  <option value="Planned Leave">Planned Leave</option>
+                  <option value="Sick Leave">Sick Leave</option>
+                  <option value="Casual Leave">Casual Leave</option>
+                  <option value="Work From Home">Work From Home</option>
+                </select>
+              </div>
+              <div class="row-2">
+                <div class="form-group">
+                  <label for="startDate">Start Date</label>
+                  <input type="date" id="startDate" required />
+                </div>
+                <div class="form-group">
+                  <label for="endDate">End Date</label>
+                  <input type="date" id="endDate" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="leaveNote">Note / Handover Details (Optional)</label>
+                <textarea id="leaveNote" rows="2" placeholder="e.g., Available on Slack for urgent items"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Submit Entry</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">My Submitted Entries</span>
+            </div>
+            <div id="myLeavesList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: ADMIN / PROFILE -->
+        <section id="tab-manage" class="hidden">
+          <!-- My Profile Card -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">My Profile & Credentials</span>
+            </div>
+            <form id="profileForm">
+              <div class="form-group">
+                <label for="profName">Display Name</label>
+                <input type="text" id="profName" required />
+              </div>
+              <div class="row-2">
+                <div class="form-group">
+                  <label for="profDept">Department / Role Title</label>
+                  <input type="text" id="profDept" placeholder="e.g., IT Operations" />
+                </div>
+                <div class="form-group">
+                  <label for="profUsername">Username</label>
+                  <input type="text" id="profUsername" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="profPassword">New Password (leave blank to keep current)</label>
+                <input type="password" id="profPassword" placeholder="••••••••" />
+              </div>
+              <button type="submit" class="btn btn-primary">Save My Profile</button>
+            </form>
+          </div>
+
+          <!-- Admin-only User Management -->
+          <div id="adminPanel" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Register New User</span>
+              </div>
+              <form id="createUserForm">
+                <div class="row-2">
+                  <div class="form-group">
+                    <label for="newFullName">Full Name</label>
+                    <input type="text" id="newFullName" placeholder="e.g., Rahul Sharma" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="newDept">Department</label>
+                    <input type="text" id="newDept" placeholder="e.g., Engineering" />
+                  </div>
+                </div>
+                <div class="row-2">
+                  <div class="form-group">
+                    <label for="newUsername">Username</label>
+                    <input type="text" id="newUsername" placeholder="e.g., rahul.s" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="newPassword">Password</label>
+                    <input type="text" id="newPassword" placeholder="Set password" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="newRole">Account Role</label>
+                  <select id="newRole">
+                    <option value="employee">Employee</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Account</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Team Members</span>
+                <span id="memberCountBadge" class="pill pill-blue">0</span>
+              </div>
+              <div id="teamMembersList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Data Backup & Restore</span>
+              </div>
+              <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+                Export team accounts and leave records as JSON, or restore from a previous backup.
+              </p>
+              <div class="row-2">
+                <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" id="exportDataBtn">Export JSON</button>
+                <label class="btn btn-secondary btn-sm" style="width:100%; margin:0; cursor:pointer;">
+                  Import JSON
+                  <input type="file" id="importDataInput" accept=".json" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-tab="dashboard">
+          <span class="nav-icon">🏠</span>
+          <span>Today</span>
+        </button>
+        <button class="nav-item" data-tab="calendar">
+          <span class="nav-icon">📅</span>
+          <span>Schedule</span>
+        </button>
+        <button class="nav-item" data-tab="apply">
+          <span class="nav-icon">➕</span>
+          <span>Apply</span>
+        </button>
+        <button class="nav-item" data-tab="manage">
+          <span class="nav-icon">⚙️</span>
+          <span id="navManageLabel">Manage</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- NOTIFICATIONS MODAL -->
+    <div id="notifModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3>Leave & WFH Alerts</h3>
+          <button class="close-btn" id="closeNotifModal">✕</button>
+        </div>
+        <div id="notifList"></div>
+      </div>
+    </div>
+
+    <!-- EDIT USER MODAL (ADMIN) -->
+    <div id="editUserModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3>Edit Team Member</h3>
+          <button class="close-btn" id="closeEditUserModal">✕</button>
+        </div>
+        <form id="editUserForm">
+          <input type="hidden" id="editUserId" />
+          <div class="form-group">
+            <label for="editFullName">Full Name</label>
+            <input type="text" id="editFullName" required />
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label for="editDept">Department</label>
+              <input type="text" id="editDept" />
+            </div>
+            <div class="form-group">
+              <label for="editRole">Role</label>
+              <select id="editRole">
+                <option value="employee">Employee</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label for="editUsername">Username</label>
+              <input type="text" id="editUsername" required />
+            </div>
+            <div class="form-group">
+              <label for="editPassword">Reset Password</label>
+              <input type="text" id="editPassword" placeholder="Leave blank to keep" />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:8px;">
+            <button type="submit" class="btn btn-primary">Update Member</button>
+            <button type="button" class="btn btn-danger" id="deleteUserBtn">Delete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'availtrack_prod_v2';
+
+      // Default pre-configured admin account
+      const DEFAULT_ADMIN = {
+        id: 'usr_admin_1',
+        fullName: 'Administrator',
+        department: 'Administration',
+        username: 'admin1',
+        password: 'Loop@123',
+        role: 'admin',
+        createdAt: new Date().toISOString()
+      };
+
+      function loadState() {
+        let state = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = JSON.parse(raw);
+        } catch (e) {
+          state = null;
+        }
+
+        if (!state || typeof state !== 'object') {
+          state = { users: [], leaves: [], readNotifs: {} };
+        }
+        if (!Array.isArray(state.users)) state.users = [];
+        if (!Array.isArray(state.leaves)) state.leaves = [];
+        if (!state.readNotifs || typeof state.readNotifs !== 'object') state.readNotifs = {};
+
+        // Ensure default admin1 exists if no admin is present or admin1 hasn't been created yet
+        const hasAdmin1 = state.users.some(u => u.username.toLowerCase() === 'admin1');
+        const hasAnyAdmin = state.users.some(u => u.role === 'admin');
+        if (!hasAdmin1 && !hasAnyAdmin) {
+          state.users.unshift({ ...DEFAULT_ADMIN });
+          saveState(state);
+        }
+
+        return state;
+      }
+
+      function saveState(state) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      let appState = loadState();
+      let currentUser = null;
+      let currentTab = 'dashboard';
+      let calView = 'monthly';
+      let viewDate = new Date();
+      let selectedDateStr = toISODate(new Date());
+      let weekStartDate = getStartOfWeek(new Date());
+
+      // Helpers
+      function toISODate(d) {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      function parseISODate(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatDisplayDate(str) {
+        const d = parseISODate(str);
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function getStartOfWeek(d) {
+        const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        const day = copy.getDay();
+        copy.setDate(copy.getDate() - day);
+        return copy;
+      }
+
+      function getInitials(name) {
+        return (name || '?')
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map(p => p[0].toUpperCase())
+          .join('');
+      }
+
+      function getBadgeClass(type) {
+        switch (type) {
+          case 'Planned Leave': return 'pill-blue';
+          case 'Sick Leave': return 'pill-red';
+          case 'Casual Leave': return 'pill-amber';
+          case 'Work From Home': return 'pill-teal';
+          default: return 'pill-purple';
+        }
+      }
+
+      function getDotColor(type) {
+        switch (type) {
+          case 'Planned Leave': return 'var(--primary)';
+          case 'Sick Leave': return 'var(--danger)';
+          case 'Casual Leave': return 'var(--warning)';
+          case 'Work From Home': return 'var(--teal)';
+          default: return 'var(--purple)';
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => {
+          el.style.display = 'none';
+        }, 2600);
+      }
+
+      function isDateInRange(dateStr, startStr, endStr) {
+        return dateStr >= startStr && dateStr <= endStr;
+      }
+
+      // Auth & Session (Always starts on Login Screen at launch)
+      const loginScreen = document.getElementById('loginScreen');
+      const mainApp = document.getElementById('mainApp');
+      const loginForm = document.getElementById('loginForm');
+      const loginError = document.getElementById('loginError');
+
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const uname = document.getElementById('loginUsername').value.trim();
+        const pwd = document.getElementById('loginPassword').value;
+
+        appState = loadState();
+        const matched = appState.users.find(
+          u => u.username.toLowerCase() === uname.toLowerCase() && u.password === pwd
+        );
+
+        if (!matched) {
+          loginError.textContent = 'Invalid username or password. Please try again.';
+          loginError.style.display = 'block';
+          return;
+        }
+
+        loginError.style.display = 'none';
+        currentUser = matched;
+        loginForm.reset();
+        enterApp();
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', function () {
+        currentUser = null;
+        mainApp.classList.add('hidden');
+        loginScreen.classList.remove('hidden');
+        loginError.style.display = 'none';
+      });
+
+      function enterApp() {
+        loginScreen.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+
+        // Reset date defaults
+        const todayStr = toISODate(new Date());
+        document.getElementById('startDate').value = todayStr;
+        document.getElementById('endDate').value = todayStr;
+        selectedDateStr = todayStr;
+        viewDate = new Date();
+        weekStartDate = getStartOfWeek(new Date());
+
+        updateHeaderAndRoleUI();
+        switchTab('dashboard');
+      }
+
+      function updateHeaderAndRoleUI() {
+        if (!currentUser) return;
+        document.getElementById('headerUserName').textContent = currentUser.fullName;
+        const roleLabel = currentUser.role === 'admin' ? 'Admin' : 'Employee';
+        const deptText = currentUser.department ? ` • ${currentUser.department}` : '';
+        document.getElementById('headerUserRole').textContent = `${roleLabel}${deptText}`;
+
+        const adminPanel = document.getElementById('adminPanel');
+        const navManageLabel = document.getElementById('navManageLabel');
+        if (currentUser.role === 'admin') {
+          adminPanel.classList.remove('hidden');
+          navManageLabel.textContent = 'Admin';
+        } else {
+          adminPanel.classList.add('hidden');
+          navManageLabel.textContent = 'Profile';
+        }
+
+        // Populate profile form
+        document.getElementById('profName').value = currentUser.fullName || '';
+        document.getElementById('profDept').value = currentUser.department || '';
+        document.getElementById('profUsername').value = currentUser.username || '';
+        document.getElementById('profPassword').value = '';
+
+        updateNotifBadge();
+      }
+
+      // Navigation
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.nav-item').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+
+        ['dashboard', 'calendar', 'apply', 'manage'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        });
+
+        if (tab === 'dashboard') renderDashboard();
+        if (tab === 'calendar') renderCalendarSection();
+        if (tab === 'apply') renderMyLeaves();
+        if (tab === 'manage') renderManageSection();
+      }
+
+      // Dashboard Rendering
+      function renderDashboard() {
+        const todayStr = toISODate(new Date());
+        document.getElementById('todayDateLabel').textContent = formatDisplayDate(todayStr);
+
+        const activeToday = appState.leaves.filter(l => isDateInRange(todayStr, l.startDate, l.endDate));
+        const userStatusMap = {};
+        activeToday.forEach(l => {
+          userStatusMap[l.userId] = l;
+        });
+
+        let inOfficeCount = 0;
+        let wfhCount = 0;
+        let leaveCount = 0;
+
+        const teamContainer = document.getElementById('todayTeamList');
+        teamContainer.innerHTML = '';
+
+        appState.users.forEach(u => {
+          const entry = userStatusMap[u.id];
+          let statusPill = '<span class="pill pill-green">In Office</span>';
+          let subText = u.department || (u.role === 'admin' ? 'Admin' : 'Team Member');
+
+          if (entry) {
+            statusPill = `<span class="pill ${getBadgeClass(entry.type)}">${entry.type}</span>`;
+            subText = entry.note ? entry.note : `${formatDisplayDate(entry.startDate)} – ${formatDisplayDate(entry.endDate)}`;
+            if (entry.type === 'Work From Home') wfhCount++;
+            else leaveCount++;
+          } else {
+            inOfficeCount++;
+          }
+
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `
+            <div class="avatar">${getInitials(u.fullName)}</div>
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(u.fullName)} ${u.role === 'admin' ? '<span style="font-size:10px;color:var(--primary);font-weight:700;">(Admin)</span>' : ''}</div>
+              <div class="item-sub">${escapeHtml(subText)}</div>
+            </div>
+            <div>${statusPill}</div>
+          `;
+          teamContainer.appendChild(div);
+        });
+
+        document.getElementById('statInOffice').textContent = inOfficeCount;
+        document.getElementById('statWfh').textContent = wfhCount;
+        document.getElementById('statOnLeave').textContent = leaveCount;
+
+        // Upcoming entries (starting after today)
+        const upcoming = appState.leaves
+          .filter(l => l.startDate > todayStr)
+          .sort((a, b) => a.startDate.localeCompare(b.startDate))
+          .slice(0, 8);
+
+        const upcomingContainer = document.getElementById('upcomingList');
+        upcomingContainer.innerHTML = '';
+
+        if (upcoming.length === 0) {
+          upcomingContainer.innerHTML = '<div class="empty-state">No upcoming leave or WFH scheduled.</div>';
+          return;
+        }
+
+        upcoming.forEach(l => {
+          const user = appState.users.find(u => u.id === l.userId);
+          const name = user ? user.fullName : l.userName;
+          const dateRange = l.startDate === l.endDate
+            ? formatDisplayDate(l.startDate)
+            : `${formatDisplayDate(l.startDate)} – ${formatDisplayDate(l.endDate)}`;
+
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `
+            <div class="avatar">${getInitials(name)}</div>
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(name)}</div>
+              <div class="item-sub">${dateRange}${l.note ? ' • ' + escapeHtml(l.note) : ''}</div>
+            </div>
+            <span class="pill ${getBadgeClass(l.type)}">${l.type}</span>
+          `;
+          upcomingContainer.appendChild(div);
+        });
+      }
+
+      // Calendar & Weekly Views
+      document.getElementById('viewMonthlyBtn').addEventListener('click', () => {
+        calView = 'monthly';
+        document.getElementById('viewMonthlyBtn').classList.add('active');
+        document.getElementById('viewWeeklyBtn').classList.remove('active');
+        renderCalendarSection();
+      });
+
+      document.getElementById('viewWeeklyBtn').addEventListener('click', () => {
+        calView = 'weekly';
+        document.getElementById('viewWeeklyBtn').classList.add('active');
+        document.getElementById('viewMonthlyBtn').classList.remove('active');
+        renderCalendarSection();
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+        renderMonthlyCalendar();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+        renderMonthlyCalendar();
+      });
+
+      document.getElementById('prevWeekBtn').addEventListener('click', () => {
+        weekStartDate.setDate(weekStartDate.getDate() - 7);
+        renderWeeklyCalendar();
+      });
+
+      document.getElementById('nextWeekBtn').addEventListener('click', () => {
+        weekStartDate.setDate(weekStartDate.getDate() + 7);
+        renderWeeklyCalendar();
+      });
+
+      function renderCalendarSection() {
+        const mCont = document.getElementById('monthlyViewContainer');
+        const dCard = document.getElementById('selectedDayCard');
+        const wCont = document.getElementById('weeklyViewContainer');
+
+        if (calView === 'monthly') {
+          mCont.classList.remove('hidden');
+          dCard.classList.remove('hidden');
+          wCont.classList.add('hidden');
+          renderMonthlyCalendar();
+          renderSelectedDayDetails();
+        } else {
+          mCont.classList.add('hidden');
+          dCard.classList.add('hidden');
+          wCont.classList.remove('hidden');
+          renderWeeklyCalendar();
+        }
+      }
+
+      function renderMonthlyCalendar() {
+        const year = viewDate.getFullYear();
+        const month = viewDate.getMonth();
+        document.getElementById('calMonthTitle').textContent = viewDate.toLocaleDateString('en-US', {
+          month: 'long',
+          year: 'numeric'
+        });
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const todayStr = toISODate(new Date());
+
+        const grid = document.getElementById('calDaysGrid');
+        grid.innerHTML = '';
+
+        for (let i = 0; i < firstDay; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'cal-day empty';
+          grid.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const dayLeaves = appState.leaves.filter(l => isDateInRange(dStr, l.startDate, l.endDate));
+
+          const cell = document.createElement('div');
+          cell.className = 'cal-day';
+          if (dStr === todayStr) cell.classList.add('today');
+          if (dStr === selectedDateStr) cell.classList.add('selected');
+
+          let dotsHtml = '';
+          if (dayLeaves.length > 0) {
+            const uniqueTypes = [...new Set(dayLeaves.map(l => l.type))].slice(0, 4);
+            dotsHtml = '<div class="dots-row">' +
+              uniqueTypes.map(t => `<span class="dot" style="background:${dStr === selectedDateStr ? '#fff' : getDotColor(t)}"></span>`).join('') +
+              '</div>';
+          }
+
+          cell.innerHTML = `<span>${day}</span>${dotsHtml}`;
+          cell.addEventListener('click', () => {
+            selectedDateStr = dStr;
+            renderMonthlyCalendar();
+            renderSelectedDayDetails();
+          });
+          grid.appendChild(cell);
+        }
+      }
+
+      function renderSelectedDayDetails() {
+        document.getElementById('selectedDayTitle').textContent = `Schedule for ${formatDisplayDate(selectedDateStr)}`;
+        const list = document.getElementById('selectedDayList');
+        const entries = appState.leaves.filter(l => isDateInRange(selectedDateStr, l.startDate, l.endDate));
+
+        list.innerHTML = '';
+        if (entries.length === 0) {
+          list.innerHTML = '<div class="empty-state">Full team available in office on this date.</div>';
+          return;
+        }
+
+        entries.forEach(l => {
+          const user = appState.users.find(u => u.id === l.userId);
+          const name = user ? user.fullName : l.userName;
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `
+            <div class="avatar">${getInitials(name)}</div>
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(name)}</div>
+              <div class="item-sub">${l.note ? escapeHtml(l.note) : 'No additional note'}</div>
+            </div>
+            <span class="pill ${getBadgeClass(l.type)}">${l.type}</span>
+          `;
+          list.appendChild(div);
+        });
+      }
+
+      function renderWeeklyCalendar() {
+        const endOfWeek = new Date(weekStartDate);
+        endOfWeek.setDate(endOfWeek.getDate() + 6);
+
+        document.getElementById('weekRangeTitle').textContent =
+          `${weekStartDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${endOfWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+        const container = document.getElementById('weeklyList');
+        container.innerHTML = '';
+        const todayStr = toISODate(new Date());
+
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(weekStartDate);
+          d.setDate(d.getDate() + i);
+          const dStr = toISODate(d);
+          const entries = appState.leaves.filter(l => isDateInRange(dStr, l.startDate, l.endDate));
+
+          const card = document.createElement('div');
+          card.className = 'week-card' + (dStr === todayStr ? ' today' : '');
+
+          const dayLabel = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+          let bodyHtml = '';
+          if (entries.length === 0) {
+            bodyHtml = `<span style="font-size:12px; color:var(--muted);">All team members in office</span>`;
+          } else {
+            bodyHtml = entries.map(l => {
+              const user = appState.users.find(u => u.id === l.userId);
+              const name = user ? user.fullName : l.userName;
+              return `<div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px;">
+                <span style="font-size:13px; font-weight:600;">${escapeHtml(name)}</span>
+                <span class="pill ${getBadgeClass(l.type)}">${l.type}</span>
+              </div>`;
+            }).join('');
+          }
+
+          card.innerHTML = `
+            <div class="week-card-head">
+              <span>${dayLabel} ${dStr === todayStr ? '(Today)' : ''}</span>
+              <span style="font-size:11px; color:var(--muted);">${entries.length} away/WFH</span>
+            </div>
+            ${bodyHtml}
+          `;
+          container.appendChild(card);
+        }
+      }
+
+      // Apply Leave / WFH
+      document.getElementById('leaveForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const type = document.getElementById('leaveType').value;
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        const note = document.getElementById('leaveNote').value.trim();
+
+        if (endDate < startDate) {
+          showToast('End date cannot be earlier than start date.');
+          return;
+        }
+
+        const entry = {
+          id: 'lv_' + Date.now(),
+          userId: currentUser.id,
+          userName: currentUser.fullName,
+          type,
+          startDate,
+          endDate,
+          note,
+          createdAt: new Date().toISOString()
+        };
+
+        appState.leaves.unshift(entry);
+        // Mark read for submitter
+        if (!appState.readNotifs[currentUser.id]) appState.readNotifs[currentUser.id] = [];
+        appState.readNotifs[currentUser.id].push(entry.id);
+
+        saveState(appState);
+        document.getElementById('leaveNote').value = '';
+        showToast(`${type} logged successfully!`);
+        renderMyLeaves();
+        updateNotifBadge();
+      });
+
+      function renderMyLeaves() {
+        const container = document.getElementById('myLeavesList');
+        const mine = appState.leaves
+          .filter(l => l.userId === currentUser.id)
+          .sort((a, b) => b.startDate.localeCompare(a.startDate));
+
+        container.innerHTML = '';
+        if (mine.length === 0) {
+          container.innerHTML = '<div class="empty-state">You have not logged any leave or WFH yet.</div>';
+          return;
+        }
+
+        mine.forEach(l => {
+          const dateRange = l.startDate === l.endDate
+            ? formatDisplayDate(l.startDate)
+            : `${formatDisplayDate(l.startDate)} – ${formatDisplayDate(l.endDate)}`;
+
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `
+            <div class="item-main">
+              <div class="item-title"><span class="pill ${getBadgeClass(l.type)}">${l.type}</span></div>
+              <div class="item-sub" style="margin-top:5px;">${dateRange}${l.note ? ' • ' + escapeHtml(l.note) : ''}</div>
+            </div>
+            <button class="btn btn-danger btn-sm" data-del-leave="${l.id}">Cancel</button>
+          `;
+          container.appendChild(div);
+        });
+
+        container.querySelectorAll('[data-del-leave]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-leave');
+            appState.leaves = appState.leaves.filter(item => item.id !== id);
+            saveState(appState);
+            showToast('Entry removed.');
+            renderMyLeaves();
+            updateNotifBadge();
+          });
+        });
+      }
+
+      // Profile & Admin Management
+      document.getElementById('profileForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const fullName = document.getElementById('profName').value.trim();
+        const department = document.getElementById('profDept').value.trim();
+        const username = document.getElementById('profUsername').value.trim();
+        const newPwd = document.getElementById('profPassword').value;
+
+        const duplicate = appState.users.find(
+          u => u.id !== currentUser.id && u.username.toLowerCase() === username.toLowerCase()
+        );
+        if (duplicate) {
+          showToast('Username is already taken.');
+          return;
+        }
+
+        const idx = appState.users.findIndex(u => u.id === currentUser.id);
+        if (idx !== -1) {
+          appState.users[idx].fullName = fullName;
+          appState.users[idx].department = department;
+          appState.users[idx].username = username;
+          if (newPwd) appState.users[idx].password = newPwd;
+          currentUser = appState.users[idx];
+
+          // Update cached name on leaves
+          appState.leaves.forEach(l => {
+            if (l.userId === currentUser.id) l.userName = fullName;
+          });
+
+          saveState(appState);
+          updateHeaderAndRoleUI();
+          if (currentUser.role === 'admin') renderTeamMembers();
+          showToast('Profile updated!');
+        }
+      });
+
+      document.getElementById('createUserForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (currentUser.role !== 'admin') return;
+
+        const fullName = document.getElementById('newFullName').value.trim();
+        const department = document.getElementById('newDept').value.trim();
+        const username = document.getElementById('newUsername').value.trim();
+        const password = document.getElementById('newPassword').value;
+        const role = document.getElementById('newRole').value;
+
+        if (appState.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+          showToast('Username already exists.');
+          return;
+        }
+
+        appState.users.push({
+          id: 'usr_' + Date.now(),
+          fullName,
+          department,
+          username,
+          password,
+          role,
+          createdAt: new Date().toISOString()
+        });
+
+        saveState(appState);
+        document.getElementById('createUserForm').reset();
+        showToast(`Account created for ${fullName}`);
+        renderTeamMembers();
+      });
+
+      function renderManageSection() {
+        updateHeaderAndRoleUI();
+        if (currentUser.role === 'admin') {
+          renderTeamMembers();
+        }
+      }
+
+      function renderTeamMembers() {
+        document.getElementById('memberCountBadge').textContent = `${appState.users.length} Users`;
+        const list = document.getElementById('teamMembersList');
+        list.innerHTML = '';
+
+        appState.users.forEach(u => {
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `
+            <div class="avatar">${getInitials(u.fullName)}</div>
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(u.fullName)}</div>
+              <div class="item-sub">@${escapeHtml(u.username)} • ${u.role === 'admin' ? 'Admin' : 'Employee'}${u.department ? ' • ' + escapeHtml(u.department) : ''}</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-edit-user="${u.id}">Edit</button>
+          `;
+          list.appendChild(div);
+        });
+
+        list.querySelectorAll('[data-edit-user]').forEach(btn => {
+          btn.addEventListener('click', () => openEditUserModal(btn.getAttribute('data-edit-user')));
+        });
+      }
+
+      // Edit User Modal
+      const editUserModal = document.getElementById('editUserModal');
+      function openEditUserModal(userId) {
+        const user = appState.users.find(u => u.id === userId);
+        if (!user) return;
+        document.getElementById('editUserId').value = user.id;
+        document.getElementById('editFullName').value = user.fullName;
+        document.getElementById('editDept').value = user.department || '';
+        document.getElementById('editRole').value = user.role;
+        document.getElementById('editUsername').value = user.username;
+        document.getElementById('editPassword').value = '';
+
+        const delBtn = document.getElementById('deleteUserBtn');
+        delBtn.style.display = user.id === currentUser.id ? 'none' : 'inline-flex';
+        editUserModal.classList.add('open');
+      }
+
+      document.getElementById('closeEditUserModal').addEventListener('click', () => {
+        editUserModal.classList.remove('open');
+      });
+
+      document.getElementById('editUserForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const id = document.getElementById('editUserId').value;
+        const fullName = document.getElementById('editFullName').value.trim();
+        const department = document.getElementById('editDept').value.trim();
+        const role = document.getElementById('editRole').value;
+        const username = document.getElementById('editUsername').value.trim();
+        const password = document.getElementById('editPassword').value;
+
+        if (appState.users.some(u => u.id !== id && u.username.toLowerCase() === username.toLowerCase())) {
+          showToast('Username already in use.');
+          return;
+        }
+
+        const idx = appState.users.findIndex(u => u.id === id);
+        if (idx !== -1) {
+          // Prevent removing last admin
+          if (appState.users[idx].role === 'admin' && role !== 'admin') {
+            const adminCount = appState.users.filter(u => u.role === 'admin').length;
+            if (adminCount <= 1) {
+              showToast('At least one admin account is required.');
+              return;
+            }
+          }
+
+          appState.users[idx].fullName = fullName;
+          appState.users[idx].department = department;
+          appState.users[idx].role = role;
+          appState.users[idx].username = username;
+          if (password) appState.users[idx].password = password;
+
+          if (id === currentUser.id) {
+            currentUser = appState.users[idx];
+            updateHeaderAndRoleUI();
+          }
+
+          saveState(appState);
+          editUserModal.classList.remove('open');
+          renderTeamMembers();
+          showToast('Member updated.');
+        }
+      });
+
+      document.getElementById('deleteUserBtn').addEventListener('click', function () {
+        const id = document.getElementById('editUserId').value;
+        if (id === currentUser.id) return;
+        appState.users = appState.users.filter(u => u.id !== id);
+        appState.leaves = appState.leaves.filter(l => l.userId !== id);
+        saveState(appState);
+        editUserModal.classList.remove('open');
+        renderTeamMembers();
+        showToast('Member removed.');
+      });
+
+      // Export & Import JSON
+      document.getElementById('exportDataBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `availtrack-backup-${toISODate(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('importDataInput').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (!Array.isArray(parsed.users) || !Array.isArray(parsed.leaves)) {
+              throw new Error('Invalid backup structure');
+            }
+            appState = {
+              users: parsed.users,
+              leaves: parsed.leaves,
+              readNotifs: parsed.readNotifs || {}
+            };
+            saveState(appState);
+            showToast('Backup restored successfully!');
+            renderManageSection();
+          } catch (err) {
+            showToast('Invalid JSON backup file.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Notifications
+      function getUnreadLeaves() {
+        if (!currentUser) return [];
+        const readIds = appState.readNotifs[currentUser.id] || [];
+        return appState.leaves.filter(l => !readIds.includes(l.id));
+      }
+
+      function updateNotifBadge() {
+        const unread = getUnreadLeaves();
+        const badge = document.getElementById('notifBadge');
+        if (unread.length > 0) {
+          badge.textContent = unread.length > 9 ? '9+' : unread.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      const notifModal = document.getElementById('notifModal');
+      document.getElementById('notifBtn').addEventListener('click', () => {
+        const list = document.getElementById('notifList');
+        const recent = appState.leaves.slice(0, 15);
+        list.innerHTML = '';
+
+        if (recent.length === 0) {
+          list.innerHTML = '<div class="empty-state">No leave or WFH notifications yet.</div>';
+        } else {
+          recent.forEach(l => {
+            const user = appState.users.find(u => u.id === l.userId);
+            const name = user ? user.fullName : l.userName;
+            const dateRange = l.startDate === l.endDate
+              ? formatDisplayDate(l.startDate)
+              : `${formatDisplayDate(l.startDate)} – ${formatDisplayDate(l.endDate)}`;
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `
+              <div class="avatar">${getInitials(name)}</div>
+              <div class="item-main">
+                <div class="item-title">${escapeHtml(name)} • <span class="pill ${getBadgeClass(l.type)}">${l.type}</span></div>
+                <div class="item-sub">${dateRange}${l.note ? ' — ' + escapeHtml(l.note) : ''}</div>
+              </div>
+            `;
+            list.appendChild(div);
+          });
+        }
+
+        // Mark all as read for current user
+        appState.readNotifs[currentUser.id] = appState.leaves.map(l => l.id);
+        saveState(appState);
+        updateNotifBadge();
+        notifModal.classList.add('open');
+      });
+
+      document.getElementById('closeNotifModal').addEventListener('click', () => {
+        notifModal.classList.remove('open');
+      });
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+    })();
+  </script>
+</body>
+</html>
